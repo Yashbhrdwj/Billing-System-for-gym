@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Membership Plans{% endblock %}
+{% block content %}
+<div class="section-header">
+  <span class="section-title">All Plans</span>
+  <button class="btn btn-green" onclick="document.getElementById('add-plan-modal').style.display='flex'">➕ Add Plan</button>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
+{% for p in plans %}
+<div class="card">
+  <div style="font-size:15px;font-weight:700">{{ p.name }}</div>
+  <div style="font-size:26px;font-weight:700;color:#1D9E75;margin:6px 0">₹{{ "{:,.0f}".format(p.price) }}</div>
+  <div style="font-size:12px;color:#888;margin-bottom:12px">{{ p.duration }} month{{ 's' if p.duration > 1 }} · {{ p.benefits }}</div>
+  <form method="POST" action="/plans/delete/{{ p.id }}" onsubmit="return confirm('Delete {{ p.name }}?')">
+    <button class="btn btn-red btn-sm" type="submit">🗑️ Delete</button>
+  </form>
+</div>
+{% endfor %}
+</div>
+
+<!-- Add Plan Modal -->
+<div id="add-plan-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;z-index:100">
+  <div style="background:#fff;border-radius:16px;padding:28px;width:420px">
+    <div style="font-size:15px;font-weight:600;margin-bottom:20px">Add New Plan</div>
+    <form method="POST" action="/plans/add">
+      <div class="form-group"><label class="form-label">Plan Name *</label><input class="form-input" name="name" placeholder="e.g. Semi-Annual Plan" required></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Duration (months) *</label><input class="form-input" name="duration" type="number" min="1" value="1" required></div>
+        <div class="form-group"><label class="form-label">Price (₹) *</label><input class="form-input" name="price" type="number" min="0" value="2000" required></div>
+      </div>
+      <div class="form-group"><label class="form-label">Benefits</label><input class="form-input" name="benefits" placeholder="e.g. All equipment, Locker"></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button type="button" class="btn btn-gray" onclick="document.getElementById('add-plan-modal').style.display='none'">Cancel</button>
+        <button type="submit" class="btn btn-green">Add Plan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

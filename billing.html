@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Billing & Payments{% endblock %}
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 340px;gap:16px">
+  <div>
+    <div class="section-title" style="margin-bottom:12px">All Payments</div>
+    <div class="card" style="padding:0;overflow:hidden">
+      {% if payments %}
+      <table>
+        <thead><tr><th>Receipt</th><th>Member</th><th>Plan</th><th>Amount</th><th>Method</th><th>Date</th><th></th></tr></thead>
+        <tbody>
+        {% for p in payments %}
+        <tr>
+          <td style="color:#aaa;font-size:12px">{{ p.id }}</td>
+          <td style="font-weight:500">{{ p.member_name }}</td>
+          <td>{{ p.plan }}</td>
+          <td style="font-weight:600;color:#1D9E75">₹{{ "{:,.0f}".format(p.amount) }}</td>
+          <td><span class="badge badge-blue">{{ p.method }}</span></td>
+          <td style="color:#888;font-size:12px">{{ p.pay_date_fmt }}</td>
+          <td><a href="/receipt/{{ p.id }}" class="btn btn-gray btn-sm">🖨️</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div style="padding:40px;text-align:center;color:#aaa;font-size:13px">No payments recorded yet</div>
+      {% endif %}
+    </div>
+  </div>
+  <div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+      <div class="section-title">Pending Dues</div>
+      <span class="badge badge-red">{{ pending|length }}</span>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      {% if pending %}
+      {% for m in pending %}
+      <div style="padding:12px 16px;border-bottom:1px solid #f5f5f0">
+        <div style="font-weight:600;font-size:13px">{{ m.name }}</div>
+        <div style="font-size:11px;color:#aaa;margin:2px 0">{{ m.plan }} · Expired {{ fmt_date(m.expiry_date) }}</div>
+        <a href="/billing/generate/{{ m.id }}" class="btn btn-green btn-sm" style="margin-top:8px">Renew Now</a>
+      </div>
+      {% endfor %}
+      {% else %}
+      <div style="padding:32px;text-align:center;color:#aaa;font-size:13px">No pending dues 🎉</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

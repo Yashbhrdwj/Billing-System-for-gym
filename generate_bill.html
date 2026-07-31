@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Generate Bill{% endblock %}
+{% block content %}
+<div style="max-width:560px">
+  <a href="/billing" style="font-size:13px;color:#888">← Back to Billing</a>
+  <div class="card" style="margin-top:16px">
+    <div style="font-size:15px;font-weight:600;margin-bottom:4px">Generate Bill</div>
+    <div style="font-size:13px;color:#888;margin-bottom:20px">
+      {{ member.name }} · {{ member.id }} · Current: {{ member.plan }} · Expires: {{ fmt_date(member.expiry_date) }}
+    </div>
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Select Plan *</label>
+        {% for p in plans %}
+        <label style="display:flex;align-items:start;gap:12px;border:1px solid #eee;border-radius:10px;padding:14px;margin-bottom:8px;cursor:pointer;transition:border-color .15s"
+               onclick="this.style.borderColor='#1D9E75'" id="plan-label-{{ loop.index }}">
+          <input type="radio" name="plan" value="{{ p.name }}" required style="margin-top:3px"
+                 onchange="document.querySelectorAll('[id^=plan-label]').forEach(el=>el.style.borderColor='#eee');this.parentElement.style.borderColor='#1D9E75'">
+          <div>
+            <div style="font-weight:600;font-size:13px">{{ p.name }}</div>
+            <div style="font-size:20px;font-weight:700;color:#1D9E75;margin:3px 0">₹{{ "{:,.0f}".format(p.price) }}</div>
+            <div style="font-size:12px;color:#888">{{ p.duration }} month{{ 's' if p.duration > 1 }} · {{ p.benefits }}</div>
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Payment Method *</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          {% for method in ['Cash', 'UPI', 'Card', 'Net Banking'] %}
+          <label style="display:flex;align-items:center;gap:6px;border:1px solid #eee;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:13px;font-weight:500">
+            <input type="radio" name="method" value="{{ method }}" {{ 'checked' if loop.first }}
+                   onchange="document.querySelectorAll('.method-opt').forEach(el=>el.style.borderColor='#eee');this.parentElement.style.borderColor='#1D9E75'"
+                   class="method-radio">
+            {{ method }}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <a href="/billing" class="btn btn-gray">Cancel</a>
+        <button class="btn btn-green" type="submit">✅ Record Payment & Receipt</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

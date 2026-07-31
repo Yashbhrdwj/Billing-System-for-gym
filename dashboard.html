@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-label">Total Members</div><div class="stat-value">{{ stats.total }}</div></div>
+  <div class="stat-card"><div class="stat-label">Active Members</div><div class="stat-value green">{{ stats.active }}</div></div>
+  <div class="stat-card"><div class="stat-label">Expired</div><div class="stat-value red">{{ stats.expired }}</div></div>
+  <div class="stat-card"><div class="stat-label">Today's Revenue</div><div class="stat-value blue">₹{{ "{:,.0f}".format(stats.today_rev) }}</div></div>
+  <div class="stat-card"><div class="stat-label">Monthly Revenue</div><div class="stat-value blue">₹{{ "{:,.0f}".format(stats.month_rev) }}</div></div>
+  <div class="stat-card"><div class="stat-label">Expiring in 7 days</div><div class="stat-value amber">{{ stats.expiring }}</div></div>
+</div>
+
+{% if expiring_soon %}
+<div class="card" style="border-left:4px solid #BA7517;padding:16px 20px;margin-bottom:16px">
+  <div style="font-size:13px;font-weight:600;color:#BA7517;margin-bottom:10px">⚠️ Members expiring soon</div>
+  {% for m in expiring_soon %}
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #f5f5f0">
+    <div>
+      <span style="font-weight:500;font-size:13px">{{ m.name }}</span>
+      <span style="color:#888;font-size:12px;margin-left:8px">{{ m.plan }}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="badge badge-amber">{{ fmt_date(m.expiry_date) }}</span>
+      <a href="/billing/generate/{{ m.id }}" class="btn btn-green btn-sm">Renew</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card" style="padding:0;overflow:hidden">
+  <div style="padding:16px 20px;border-bottom:1px solid #f0f0ea;font-size:14px;font-weight:600">Recent Payments</div>
+  {% if recent_payments %}
+  <table>
+    <thead><tr><th>Receipt</th><th>Member</th><th>Plan</th><th>Amount</th><th>Method</th><th>Date</th><th></th></tr></thead>
+    <tbody>
+    {% for p in recent_payments %}
+    <tr>
+      <td style="color:#888;font-size:12px">{{ p.id }}</td>
+      <td style="font-weight:500">{{ p.member_name }}</td>
+      <td>{{ p.plan }}</td>
+      <td style="font-weight:600;color:#1D9E75">₹{{ "{:,.0f}".format(p.amount) }}</td>
+      <td><span class="badge badge-blue">{{ p.method }}</span></td>
+      <td style="color:#888">{{ fmt_date(p.pay_date) }}</td>
+      <td><a href="/receipt/{{ p.id }}" class="btn btn-gray btn-sm">View</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="padding:32px;text-align:center;color:#aaa;font-size:13px">No payments yet</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+# Gym Billing System — Python Dependencies
+# Install all with:  pip install -r requirements.txt
+
+# ── Core (required to run the app) ───────────────────────────
+
+# Flask: Python web framework — turns your PC into a local web server
+# so any device on the same WiFi can open the app in a browser
+flask>=2.3.0
+
+# python-dateutil: smart date maths (e.g. "add 3 months to today")
+python-dateutil>=2.8.2
+
+# reportlab: PDF generation for printable receipts
+reportlab>=4.0.0
+
+# ── WhatsApp ──────────────────────────────────────────────────
+
+# pywhatkit: opens WhatsApp Web in your browser with a pre-filled message.
+# Free — uses your own WhatsApp account, no API key needed.
+# Requires WhatsApp Web to be logged in on your default browser.
+pywhatkit>=5.4
+
+# ── Optional / Dev ────────────────────────────────────────────
+
+# pytest: run automated tests
+# Install separately if needed:  pip install pytest
+# pytest>=7.0.0

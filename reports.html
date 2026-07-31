@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-label">Total Revenue</div><div class="stat-value green">₹{{ "{:,.0f}".format(stats.total_rev) }}</div></div>
+  <div class="stat-card"><div class="stat-label">Today's Revenue</div><div class="stat-value blue">₹{{ "{:,.0f}".format(stats.today_rev) }}</div></div>
+  <div class="stat-card"><div class="stat-label">Monthly Revenue</div><div class="stat-value blue">₹{{ "{:,.0f}".format(stats.month_rev) }}</div></div>
+  <div class="stat-card"><div class="stat-label">Total Members</div><div class="stat-value">{{ stats.total_mem }}</div></div>
+  <div class="stat-card"><div class="stat-label">Active Members</div><div class="stat-value green">{{ stats.active_mem }}</div></div>
+  <div class="stat-card"><div class="stat-label">Pending Dues</div><div class="stat-value red">{{ stats.pending }}</div></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+  <div class="card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:14px">Revenue by Payment Method</div>
+    {% set total = stats.total_rev or 1 %}
+    {% for row in by_method %}
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span>{{ row.method }}</span>
+        <span style="font-weight:600">₹{{ "{:,.0f}".format(row.total) }}
+          <span style="color:#aaa;font-weight:400">({{ row.count }} txn)</span>
+        </span>
+      </div>
+      <div style="background:#f0f0ea;border-radius:4px;height:7px">
+        <div style="background:#1D9E75;height:7px;border-radius:4px;width:{{ [(row.total / total * 100)|int, 100]|min }}%"></div>
+      </div>
+    </div>
+    {% endfor %}
+    <div style="border-top:1px solid #eee;padding-top:10px;display:flex;justify-content:space-between;font-size:13px;font-weight:600">
+      <span>Total Collected</span>
+      <span style="color:#1D9E75">₹{{ "{:,.0f}".format(stats.total_rev) }}</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:14px;font-weight:600;margin-bottom:14px">Members by Plan</div>
+    {% for row in by_plan %}
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f5f5f0">
+      <span style="font-size:13px">{{ row.plan }}</span>
+      <span class="badge badge-green">{{ row.cnt }} member{{ 's' if row.cnt != 1 }}</span>
+    </div>
+    {% endfor %}
+    <div style="padding-top:10px;display:flex;justify-content:space-between;font-size:13px;font-weight:600">
+      <span>Total</span><span>{{ stats.total_mem }} members</span>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="padding:0;overflow:hidden">
+  <div style="padding:16px 20px;border-bottom:1px solid #f0f0ea;font-size:14px;font-weight:600">All Transactions</div>
+  {% if payments %}
+  <table>
+    <thead><tr><th>Receipt</th><th>Member</th><th>Plan</th><th>Amount</th><th>Method</th><th>Date & Time</th><th></th></tr></thead>
+    <tbody>
+    {% for p in payments %}
+    <tr>
+      <td style="color:#aaa;font-size:12px">{{ p.id }}</td>
+      <td style="font-weight:500">{{ p.member_name }}</td>
+      <td>{{ p.plan }}</td>
+      <td style="font-weight:600;color:#1D9E75">₹{{ "{:,.0f}".format(p.amount) }}</td>
+      <td><span class="badge badge-blue">{{ p.method }}</span></td>
+      <td style="color:#888;font-size:12px">{{ p.pay_date_fmt }} {{ p.pay_time }}</td>
+      <td><a href="/receipt/{{ p.id }}" class="btn btn-gray btn-sm">View</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="padding:40px;text-align:center;color:#aaa;font-size:13px">No transactions yet</div>
+  {% endif %}
+</div>
+{% endblock %}

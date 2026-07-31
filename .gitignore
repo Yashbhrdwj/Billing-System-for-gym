@@ -1,0 +1,65 @@
+# ============================================================
+# Gym Billing System — .gitignore
+# ============================================================
+
+# ── Member data & database (NEVER commit) ───────────────────
+*.db
+*.db-shm
+*.db-wal
+gym_data.db
+
+# ── WhatsApp template (local config, not code) ──────────────
+whatsapp_template.txt
+
+# ── Python cache ────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# ── Virtual environments ─────────────────────────────────────
+venv/
+.venv/
+env/
+.env/
+ENV/
+
+# ── Flask session / instance ─────────────────────────────────
+instance/
+.flask_session/
+flask_session/
+
+# ── IDE & editor ─────────────────────────────────────────────
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# ── OS files ─────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Logs & temp ──────────────────────────────────────────────
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# ── Distribution ─────────────────────────────────────────────
+dist/
+build/
+*.egg-info/
+*.whl
+
+# ── Test & coverage output ───────────────────────────────────
+.coverage
+htmlcov/
+.pytest_cache/
+
+# ── Secrets — never commit passwords or API keys ─────────────
+.env
+secrets.py
+config_local.py

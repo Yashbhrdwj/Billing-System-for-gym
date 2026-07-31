@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}WhatsApp Reminders{% endblock %}
+{% block content %}
+
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px">
+  <div class="stat-card">
+    <div class="stat-label">Expiring in 3 days</div>
+    <div class="stat-value red">{{ members_3 | length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Expiring in 7 days</div>
+    <div class="stat-value amber">{{ members_7 | length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Already expired</div>
+    <div class="stat-value" style="color:#888">{{ members_expired | length }}</div>
+  </div>
+</div>
+
+<!-- Message Template Editor -->
+<div class="card" style="margin-bottom:16px">
+  <div style="font-size:14px;font-weight:600;margin-bottom:12px">📝 Message Template</div>
+  <form method="POST" action="/reminders/save-template">
+    <div class="form-group">
+      <label class="form-label">Template (use {name}, {days}, {plan}, {gym} as placeholders)</label>
+      <textarea class="form-input" name="template" rows="4" style="resize:vertical">{{ template }}</textarea>
+    </div>
+    <div style="background:#f5f5f0;border-radius:8px;padding:12px;margin-bottom:12px;font-size:12px;color:#666">
+      <strong>Preview:</strong> {{ preview }}
+    </div>
+    <button class="btn btn-gray" type="submit">💾 Save Template</button>
+  </form>
+</div>
+
+<!-- Members expiring soon -->
+{% for group_label, group_members, group_color in [
+  ('🔴 Expiring in 3 days', members_3, '#E24B4A'),
+  ('🟡 Expiring in 4–7 days', members_7, '#BA7517'),
+  ('⚫ Already expired', members_expired, '#888')
+] %}
+{% if group_members %}
+<div class="card" style="padding:0;overflow:hidden;margin-bottom:16px">
+  <div style="padding:14px 20px;border-bottom:1px solid #f0f0ea;display:flex;align-items:center;justify-content:space-between">
+    <div style="font-size:14px;font-weight:600;color:{{ group_color }}">{{ group_label }}</div>
+    <form method="POST" action="/reminders/send-all" style="display:inline">
+      <input type="hidden" name="member_ids" value="{{ group_members | map(attribute='id') | join(',') }}">
+      <button class="btn btn-green btn-sm" type="submit">
+        📱 Send all ({{ group_members | length }})
+      </button>
+    </form>
+  </div>
+  <table>
+    <thead>
+      <tr><th>Member</th><th>Phone</th><th>Plan</th><th>Expiry</th><th>Days</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+    {% for m in group_members %}
+    <tr>
+      <td>
+        <div style="font-weight:600">{{ m.name }}</div>
+        <div style="font-size:11px;color:#aaa">{{ m.id }}</div>
+      </td>
+      <td style="font-family:monospace">{{ m.phone }}</td>
+      <td>{{ m.plan }}</td>
+      <td>{{ m.expiry_fmt }}</td>
+      <td style="font-weight:600;color:{{ group_color }}">
+        {% if m.days_left < 0 %}Expired{% else %}{{ m.days_left }}d{% endif %}
+      </td>
+      <td style="display:flex;gap:6px">
+        <form method="POST" action="/reminders/send/{{ m.id }}">
+          <button class="btn btn-green btn-sm" type="submit">📱 Send</button>
+        </form>
+        <a href="/billing/generate/{{ m.id }}" class="btn btn-gray btn-sm">💳 Renew</a>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endfor %}
+
+{% if not members_3 and not members_7 and not members_expired %}
+<div class="card" style="text-align:center;padding:48px;color:#aaa">
+  🎉 All memberships are active — no reminders needed right now!
+</div>
+{% endif %}
+
+<!-- How it works -->
+<div class="card" style="background:#f9f9f6;border:1px solid #eee">
+  <div style="font-size:13px;font-weight:600;margin-bottom:8px">ℹ️ How WhatsApp reminders work</div>
+  <div style="font-size:12px;color:#666;line-height:1.7">
+    1. Click <strong>Send</strong> next to any member — WhatsApp Web opens in your browser with the message ready.<br>
+    2. Make sure you are <strong>logged in to WhatsApp Web</strong> (web.whatsapp.com) before sending.<br>
+    3. The message is pre-filled — just click <strong>Send</strong> in WhatsApp.<br>
+    4. This is <strong>100% free</strong> — uses your own WhatsApp account.<br>
+    5. Your PC must be on and the browser must be open while sending.
+  </div>
+</div>
+
+{% endblock %}
